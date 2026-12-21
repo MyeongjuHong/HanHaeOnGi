@@ -44,3 +44,10 @@ body {
     animation-iteration-count: 1 !important;
   }
 }
+
+/* 랜딩의 '예시 카드 열어보기' → 템플릿 섹션 이동을 부드럽게 (움직임 줄이기 설정은 존중) */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}

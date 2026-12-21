@@ -30,7 +30,7 @@ export const metadata: Metadata = {
 
 const STEPS = [
   { title: "카드 고르기", body: "눈 내리는 밤, 크리스마스, 새해 연하장, 손편지. 분위기에 맞는 카드를 골라요." },
-  { title: "마음 적기", body: "한 해 동안 고마웠던 순간을 적어요. 빈 줄로 문단을 나누면 그대로 담겨요." },
+  { title: "마음 적기", body: "주고 싶은 사람에게 한 해 동안 고마웠던 순간을 적어요." },
   { title: "링크로 보내기", body: "카카오톡, 인스타그램 DM, 문자 어디로든. 받는 사람은 앱 설치도 가입도 필요 없어요." },
 ];
 
@@ -43,7 +43,7 @@ const FEATURES = [
 
 const FAQ = [
   { q: "받는 사람도 가입해야 하나요?", a: "아니요. 링크만 누르면 바로 카드가 열려요." },
-  { q: "카드 내용은 누가 볼 수 있나요?", a: "카드 링크를 가진 사람만 볼 수 있어요. 카드 주소는 무작위로 만들어져 추측할 수 없고, 검색엔진에도 노출되지 않아요." },
+  { q: "카드 내용은 누가 볼 수 있나요?", a: "카드 링크를 가진 사람만 볼 수 있어요." },
   { q: "직접 카드를 만들 수 있나요?", a: "지금은 준비 중이에요. 그동안 예시 카드로 어떤 카드가 도착하는지 먼저 열어볼 수 있어요." },
   { q: "비용이 드나요?", a: "카드를 받고 여는 데에는 비용이 들지 않아요." },
 ];
@@ -94,12 +94,12 @@ export default function Home() {
               링크 하나로 열리는 연말 카드에 담아 보세요.
             </p>
             <div className="mt-9 flex flex-wrap items-center gap-3">
-              <Link
-                href="/c/demo"
+              <a
+                href="#templates"
                 className="rounded-full bg-[#f3ecdd] px-7 py-3.5 text-[15px] text-[#141824] transition-transform active:scale-[0.98]"
               >
                 예시 카드 열어보기
-              </Link>
+              </a>
               <span className="rounded-full border border-[#f3ecdd]/25 px-5 py-3.5 text-[14px] text-[#f3ecdd]/60">
                 카드 만들기는 준비 중이에요
               </span>
@@ -179,12 +179,12 @@ export default function Home() {
           <Reveal>
             <p className="font-hand text-4xl text-[#d6ad62]">올해가 가기 전에,</p>
             <p className="mt-3 font-serif text-2xl font-bold">고마운 사람에게 카드 한 장</p>
-            <Link
-              href="/c/demo"
+            <a
+              href="#templates"
               className="mt-9 inline-block rounded-full bg-[#f3ecdd] px-7 py-3.5 text-[15px] text-[#141824]"
             >
               예시 카드 열어보기
-            </Link>
+            </a>
           </Reveal>
         </section>
 
