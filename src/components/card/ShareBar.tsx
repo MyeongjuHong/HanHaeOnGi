@@ -6,10 +6,9 @@ import type { Card } from "@/lib/cards/schema";
 import type { Template } from "@/lib/templates";
 
 /**
- * 공유 버튼
- * - 카카오톡/인스타 DM: 웹에서 직접 보낼 방법이 없어 OS 공유 시트(Web Share API)를 쓰고,
- *   지원하지 않으면 링크 복사로 대체한다.
- * - X: tweet intent URL
+ * 공유 버튼 (하나)
+ * - 모바일: OS 공유 시트(Web Share API). 카카오톡·인스타 DM·X 가 모두 이 안에 있다.
+ * - 공유 시트가 없는 환경(대부분의 PC 브라우저): 링크 복사
  */
 export function ShareBar({ card, template }: { card: Card; template: Template }) {
   const [toast, setToast] = useState<string | null>(null);
@@ -22,74 +21,45 @@ export function ShareBar({ card, template }: { card: Card; template: Template })
 
   useEffect(() => {
     if (!toast) return;
-    const id = window.setTimeout(() => setToast(null), 2200);
+    const id = window.setTimeout(() => setToast(null), 2400);
     return () => clearTimeout(id);
   }, [toast]);
 
   const url = () => window.location.href.split("#")[0];
-  const text = `${card.to}에게 보내는 연말 카드 💌`;
 
-  const copy = async (msg = "링크를 복사했어요") => {
+  const copy = async () => {
     try {
       await navigator.clipboard.writeText(url());
-      setToast(msg);
+      setToast("링크를 복사했어요. 카톡이나 DM에 붙여 넣어 주세요");
     } catch {
-      window.prompt("아래 링크를 복사해 주세요", url());
+      setToast("복사하지 못했어요. 주소창의 링크를 직접 복사해 주세요");
     }
   };
 
-  const nativeShare = async () => {
-    if (!canShare) return copy("링크를 복사했어요. 카톡·DM에 붙여넣어 주세요");
+  const share = async () => {
+    if (!canShare) return copy();
+    const text = `${card.to}에게 보내는 연말 카드 💌`;
     try {
       await navigator.share({ title: text, text, url: url() });
     } catch (e) {
-      // 사용자가 공유 시트를 닫은 경우(AbortError)는 무시
+      // 사용자가 공유 시트를 닫은 경우(AbortError)는 그대로 둔다
       if ((e as DOMException)?.name !== "AbortError") copy();
     }
   };
 
-  const shareX = () => {
-    const intent = new URL("https://x.com/intent/post");
-    intent.searchParams.set("text", text);
-    intent.searchParams.set("url", url());
-    window.open(intent.toString(), "_blank", "noopener,noreferrer");
-  };
-
-  const { ink, inkMuted } = template.page;
-  const btn =
-    "flex h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-full text-[14px] transition-transform active:scale-[0.97]";
+  const { ink } = template.page;
 
   return (
-    <div className="relative">
-      <div className="flex gap-2.5">
-        <button
-          type="button"
-          onClick={nativeShare}
-          className={btn}
-          style={{ background: ink, color: invert(template) }}
-        >
-          <ShareIcon />
-          {canShare ? "카톡·인스타로 보내기" : "링크 복사해서 보내기"}
-        </button>
-        <button
-          type="button"
-          onClick={shareX}
-          aria-label="X에 공유"
-          className={`${btn} max-w-12`}
-          style={{ border: `1px solid ${inkMuted}`, color: ink }}
-        >
-          <XIcon />
-        </button>
-        <button
-          type="button"
-          onClick={() => copy()}
-          aria-label="링크 복사"
-          className={`${btn} max-w-12`}
-          style={{ border: `1px solid ${inkMuted}`, color: ink }}
-        >
-          <LinkIcon />
-        </button>
-      </div>
+    <div>
+      <button
+        type="button"
+        onClick={share}
+        className="flex h-13 w-full cursor-pointer items-center justify-center gap-2 rounded-full text-[15px] transition-transform active:scale-[0.98]"
+        style={{ background: ink, color: invert(template) }}
+      >
+        <ShareIcon />
+        친구에게 공유하기
+      </button>
 
       <AnimatePresence>
         {toast && (
@@ -122,23 +92,6 @@ function ShareIcon() {
       <path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7" />
       <path d="M16 6l-4-4-4 4" />
       <path d="M12 2v13" />
-    </svg>
-  );
-}
-
-function XIcon() {
-  return (
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
-      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231 5.45-6.231Zm-1.161 17.52h1.833L7.084 4.126H5.117l11.966 15.644Z" />
-    </svg>
-  );
-}
-
-function LinkIcon() {
-  return (
-    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-      <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
-      <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
     </svg>
   );
 }
