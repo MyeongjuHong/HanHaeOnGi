@@ -1,6 +1,6 @@
 import type { Template } from "@/lib/templates";
 
-export function Snowflake({ color, size = 28 }: { color: string; size?: number }) {
+function Snowflake({ color, size = 28 }: { color: string; size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" fill="none" aria-hidden>
       <g stroke={color} strokeWidth="1.3" strokeLinecap="round">
@@ -17,7 +17,7 @@ export function Snowflake({ color, size = 28 }: { color: string; size?: number }
   );
 }
 
-export function Holly({ size = 56 }: { size?: number }) {
+function Holly({ size = 56 }: { size?: number }) {
   return (
     <svg width={size} height={size * 0.6} viewBox="0 0 60 36" aria-hidden>
       <path

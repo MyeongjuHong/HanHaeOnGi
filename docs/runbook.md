@@ -40,3 +40,10 @@ Vercel 대시보드 → Deployments → 정상이던 배포 → **Instant Rollba
 |---|---|
 | `cards.loaded` | 카드 데이터 로드 (source, count) |
 | `og.font_load_failed` | 썸네일 폰트 다운로드 실패 → 영문 대체 썸네일 사용 |
+
+## 카드 링크가 유출됐을 때
+
+1. `data/cards.local.json` 에서 해당 카드의 `slug` 를 새 무작위 값으로 교체
+   (`pnpm cards:new` 로 하나 만들어 slug 만 가져오면 편함)
+2. `pnpm cards:push` → 재배포되면 옛 링크는 "카드를 찾을 수 없어요"
+3. 받는 사람에게 새 링크 전달, `docs/incidents/` 에 기록

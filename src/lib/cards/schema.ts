@@ -17,11 +17,15 @@ export const templateIdSchema = z.enum(TEMPLATE_IDS);
 export type TemplateId = z.infer<typeof templateIdSchema>;
 
 export const cardSchema = z.object({
-  /** URL 슬러그. 추측하기 어렵도록 10자 이상의 무작위 문자열을 쓴다. (데모 카드만 예외) */
+  /**
+   * URL 슬러그 = 카드의 "비밀번호" 역할 (링크를 아는 사람만 열람).
+   * 추측할 수 없도록 10자 이상 무작위 문자열만 허용한다. `pnpm cards:new` 가 자동 생성.
+   * (코드에 들어 있는 공개 데모 카드는 이 스키마를 거치지 않는다)
+   */
   slug: z
     .string()
     .regex(/^[A-Za-z0-9_-]+$/, "slug는 영문/숫자/-/_ 만 사용할 수 있어요")
-    .min(4),
+    .min(10, "slug는 추측할 수 없도록 10자 이상이어야 해요 (pnpm cards:new 로 생성하세요)"),
   /** 받는 사람 */
   to: z.string().min(1).max(20),
   /** 보내는 사람 */

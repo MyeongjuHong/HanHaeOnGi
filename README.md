@@ -40,4 +40,4 @@ pnpm dev   # 데이터가 없으면 data/cards.example.json 사용
 
 - [런북](docs/runbook.md): 카드 보내기, 배포 실패/롤백, 백업
 - [장애 기록](docs/incidents/)
-- [설계 결정 기록](docs/adr/)
+- [설계 결정 기록](docs/adr/): 데이터 저장 방식, 카드 접근 제어
