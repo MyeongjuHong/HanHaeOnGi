@@ -27,7 +27,7 @@ export const metadata: Metadata = {
   metadataBase: getSiteUrl(),
   title: { default: SITE_NAME, template: `%s · ${SITE_NAME}` },
   description: SITE_DESCRIPTION,
-  // 카드는 링크를 받은 사람만 보도록 검색엔진 색인을 막는다.
+  // 기본은 검색 차단. 검색 노출이 필요한 페이지(랜딩)만 개별로 허용한다.
   // robots.txt 로 막으면 카카오/X 크롤러가 미리보기를 못 가져오므로 meta 태그로만 막는다.
   robots: { index: false, follow: false },
 };
