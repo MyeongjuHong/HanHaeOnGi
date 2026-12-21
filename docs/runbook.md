@@ -1,15 +1,47 @@
 # 운영 런북
 
+## 처음 한 번: 환경변수 3개
+
+Vercel → Settings → Environment Variables (Production)
+
+| Key | 값 | 비고 |
+|---|---|---|
+| `CARD_SLUG_SECRET` | 무작위 32자 (`openssl rand -base64 24`) | **한 번 정하면 바꾸지 않는다.** 바꾸면 모든 카드 주소가 바뀐다 |
+| `CARDS_FROM` | `명주` | 카드에 `from` 이 없을 때 쓰는 보내는 사람 |
+| `CARDS_DATA` | 아래 JSON | 카드 목록 |
+
+비밀 키는 비밀번호 관리자 등에 따로 보관한다 (잃어버리면 같은 주소를 다시 만들 수 없다).
+
 ## 카드 보내기
 
-```bash
-pnpm cards:new --to 지민 --from 민준 --template snowy-night
-# data/cards.local.json 에서 message 작성 (빈 줄 = 문단)
-pnpm dev                 # http://localhost:3000/c/<slug> 에서 확인
-pnpm cards:push          # 운영 반영 (환경변수 갱신 + 재배포)
-```
+1. 편집기(VS Code 등)에서 카드 JSON 을 쓴다. 문법이 틀리면 편집기가 빨간 줄로 알려 준다.
 
-템플릿: `snowy-night` 눈 내리는 밤 · `classic-xmas` 크리스마스 · `new-year` 정미년 연하장 · `letter` 손편지
+   ```json
+   [
+     { "to": "엄마", "template": "classic-xmas",
+       "message": ["올해도 고생 많았어요, 엄마.", "", "내년엔 같이 여행 가요!"] },
+     { "to": "윤주", "template": "new-year", "title": "새해 복 많이 받아",
+       "message": ["언니가 응원한다!"] }
+   ]
+   ```
+
+   | 항목 | 필수 | 설명 |
+   |---|---|---|
+   | `to` | ✔ | 받는 사람. **주소가 이 이름으로 정해진다** — 보낸 뒤에는 고치지 않는다 |
+   | `template` | ✔ | `snowy-night` 눈 내리는 밤 · `classic-xmas` 크리스마스 · `new-year` 정미년 연하장 · `letter` 손편지 |
+   | `message` | ✔ | 문자열 또는 줄 배열. `""` 한 줄 = 문단 나눔 |
+   | `title` | | 카드 제목. 없으면 템플릿 기본 문구 |
+   | `from` | | 없으면 `CARDS_FROM` |
+   | `date` | | `2026-12-24` 형식. 없으면 날짜를 표시하지 않음 |
+   | `key` | | 받는 사람 이름이 겹칠 때 구분용 (`"지민-대학"`). 주소는 `key` 로 정해진다 |
+   | `slug` | | 주소를 직접 지정 (이미 보낸 링크를 유지할 때만) |
+
+2. 전체를 복사해 Vercel 의 `CARDS_DATA` 값에 붙여넣고 저장 → Deployments → **Redeploy**.
+   (`CARDS_DATA` 는 Sensitive 를 끄면 나중에 대시보드에서 바로 고칠 수 있다)
+3. 빌드 로그의 `[cards] 보낼 링크` 에서 `엄마 → https://.../c/...` 를 복사해 보낸다.
+
+로컬에서 미리 확인하려면 `data/cards.local.json` 에 같은 JSON 을 두고 `.env.local` 에 같은 비밀 키를 넣은 뒤
+`pnpm cards:check` (검증 + 링크 목록) / `pnpm dev`. `pnpm cards:push` 로 환경변수 갱신 + 재배포도 할 수 있다.
 
 ## 링크 미리보기(썸네일)가 안 뜰 때
 
@@ -28,7 +60,10 @@ pnpm cards:push          # 운영 반영 (환경변수 갱신 + 재배포)
 ## 배포가 실패했을 때
 
 1. Vercel 대시보드 → Deployments → 실패한 빌드 로그 확인
-2. `[cards]` 로 시작하는 에러 = 데이터 문제 → 로컬에서 `pnpm cards:check`
+2. `[cards]` 로 시작하는 에러 = 데이터 문제. 메시지에 몇 번째 카드(받는 사람)의 어느 항목인지 나온다
+   - `JSON 문법` → 따옴표/쉼표/괄호 (마지막 항목 뒤 쉼표가 흔한 원인)
+   - `CARD_SLUG_SECRET 이 필요` → 처음 한 번 환경변수 설정 (위 표)
+   - `중복된 slug` → 받는 사람 이름이 겹침 → `key` 로 구분
 3. 실패한 배포는 서비스되지 않는다. 기존 배포가 계속 나가고 있는지 확인
 
 ## 배포 후 문제가 생겼을 때 (롤백)
@@ -38,8 +73,8 @@ Vercel 대시보드 → Deployments → 정상이던 배포 → **Instant Rollba
 
 ## 백업
 
-`data/cards.local.json` 이 유일한 원본이다. 수정할 때마다 개인 클라우드/비밀번호 관리자 등에 백업한다.
-(환경변수 값은 `vercel env pull` 로 받아 `base64 -d | gunzip` 으로 복원 가능)
+카드 JSON 과 `CARD_SLUG_SECRET` 을 함께 보관한다 (비밀번호 관리자 등). 둘이 있으면 같은 주소를 그대로 다시 만들 수 있다.
+`CARDS_DATA` 를 Sensitive 로 저장하지 않았다면 Vercel 대시보드나 `vercel env pull` 로도 받을 수 있다.
 
 ## 로그
 
@@ -52,7 +87,8 @@ Vercel 대시보드 → Deployments → 정상이던 배포 → **Instant Rollba
 
 ## 카드 링크가 유출됐을 때
 
-1. `data/cards.local.json` 에서 해당 카드의 `slug` 를 새 무작위 값으로 교체
-   (`pnpm cards:new` 로 하나 만들어 slug 만 가져오면 편함)
-2. `pnpm cards:push` → 재배포되면 옛 링크는 "카드를 찾을 수 없어요"
-3. 받는 사람에게 새 링크 전달, `docs/incidents/` 에 기록
+1. 해당 카드에 `"key"` 를 새로 붙인다 (예: `"key": "지민-2"`) → 그 카드만 주소가 바뀐다
+2. `CARDS_DATA` 저장 → Redeploy → 옛 링크는 "카드를 찾을 수 없어요"
+3. 빌드 로그에서 새 링크를 받아 다시 보내고, `docs/incidents/` 에 기록
+
+`CARD_SLUG_SECRET` 자체가 유출됐다면 이름만으로 모든 주소를 계산할 수 있다 → 비밀 키를 새로 바꾸고 재배포한 뒤 모든 카드 링크를 다시 보낸다.

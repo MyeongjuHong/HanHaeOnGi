@@ -13,13 +13,15 @@ export const TEMPLATE_IDS = [
   "letter",
 ] as const;
 
-export const templateIdSchema = z.enum(TEMPLATE_IDS);
+export const templateIdSchema = z.enum(TEMPLATE_IDS, {
+  error: `template 은 ${TEMPLATE_IDS.join(", ")} 중 하나여야 해요`,
+});
 export type TemplateId = z.infer<typeof templateIdSchema>;
 
 export const cardSchema = z.object({
   /**
    * URL 슬러그 = 카드의 "비밀번호" 역할 (링크를 아는 사람만 열람).
-   * 추측할 수 없도록 10자 이상 무작위 문자열만 허용한다. `pnpm cards:new` 가 자동 생성.
+   * 추측할 수 없도록 10자 이상만 허용한다. 보통은 적지 않고 CARD_SLUG_SECRET 으로 자동 생성 (normalize.ts).
    * (코드에 들어 있는 공개 데모 카드는 이 스키마를 거치지 않는다)
    */
   slug: z

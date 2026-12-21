@@ -22,11 +22,10 @@ Next.js 16 (App Router, Cache Components) · TypeScript · Tailwind CSS 4 · Fra
 ## 설계 결정
 
 카드 본문은 사적인 메시지라 공개 저장소에 둘 수 없습니다. DB 없이 **환경변수**에 저장합니다.
-→ [ADR 0001](docs/adr/0001-store-cards-in-env.md)
+→ [ADR 0001](docs/adr/0001-store-cards-in-env.md), 입력 형식과 주소 생성은 [ADR 0003](docs/adr/0003-hand-written-cards-json.md)
 
 ```
-data/cards.local.json (gitignore, 원본)
-   └─ pnpm cards:push ─▶ base64(gzip) ─▶ Vercel env CARDS_DATA ─▶ 빌드 시 zod 검증 + SSG
+카드 JSON (사람이 직접 작성) ─▶ Vercel env CARDS_DATA ─▶ 빌드 시 zod 검증 + 주소 생성(HMAC) + SSG
 ```
 
 ## 로컬 실행

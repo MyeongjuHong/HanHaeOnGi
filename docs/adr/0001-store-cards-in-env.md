@@ -22,6 +22,8 @@
 
 **B.** `CARDS_DATA = base64(gzip(JSON))` 을 Vercel production 환경변수에 둔다.
 
+> 저장 형식은 [ADR 0003](0003-hand-written-cards-json.md)에서 **JSON 원문**으로 바뀌었다 (환경변수에 둔다는 결정은 유지).
+
 - 원본은 로컬 `data/cards.local.json` (gitignore). `pnpm cards:push` 로 업로드 + 재배포.
 - 저장소에는 스키마(`src/lib/cards/schema.ts`)와 예시 데이터만 공개.
 - 빌드 시 zod 로 검증 → **데이터가 잘못되면 빌드가 실패하고 기존 배포가 유지**된다.

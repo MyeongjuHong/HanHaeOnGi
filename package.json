@@ -10,7 +10,6 @@
     "typecheck": "tsc --noEmit",
     "cards:new": "node scripts/cards.mts new",
     "cards:check": "node scripts/cards.mts check",
-    "cards:encode": "node scripts/cards.mts encode",
     "cards:push": "node scripts/cards.mts push"
   },
   "dependencies": {
@@ -28,7 +27,6 @@
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
-    "nanoid": "^6.0.2",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
   },

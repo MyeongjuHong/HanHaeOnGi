@@ -1,19 +1,21 @@
 import "server-only";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { decodeCards } from "./codec";
 import { DEMO_CARDS } from "./demo";
-import { cardsSchema, type Card } from "./schema";
+import { CardsError, normalizeCards, parseCardsText } from "./normalize";
+import type { Card } from "./schema";
+import { getSiteUrl } from "../site";
 
 /**
- * 카드 데이터 소스 (docs/adr/0001-store-cards-in-env.md)
+ * 카드 데이터 소스 (docs/adr/0001-store-cards-in-env.md, 0003-hand-written-cards-json.md)
  *
  * 우선순위
- * 1. CARDS_DATA 환경변수 (base64(gzip(JSON))) — 운영
+ * 1. CARDS_DATA 환경변수 — 운영. JSON 원문을 그대로 붙여넣는다 (예전 base64(gzip) 값도 읽음)
  * 2. data/cards.local.json (gitignore) — 로컬 개발
  * 3. data/cards.example.json — 저장소를 처음 클론한 사람
  *
- * Vercel production 에서 CARDS_DATA 가 없거나 깨져 있으면 예외를 던져 **빌드를 실패**시킨다.
+ * slug 를 적지 않은 카드는 CARD_SLUG_SECRET 으로 주소를 만들고, from 이 없으면 CARDS_FROM 을 쓴다.
+ * Vercel production 에서 CARDS_DATA 가 없거나 잘못되면 예외를 던져 **빌드를 실패**시킨다.
  * → 잘못된 데이터가 배포되지 않고, 기존 배포가 그대로 서비스된다.
  */
 
@@ -22,20 +24,12 @@ type Source = "env" | "local-file" | "example-file";
 let cache: { cards: Card[]; source: Source } | null = null;
 
 function readRaw(): { raw: string; source: Source } {
-  const encoded = process.env.CARDS_DATA;
-  if (encoded) {
-    try {
-      return { raw: decodeCards(encoded), source: "env" };
-    } catch (e) {
-      throw new Error(
-        `[cards] CARDS_DATA 디코딩 실패 (base64/gzip 형식이 아님): ${(e as Error).message}`,
-      );
-    }
-  }
+  const value = process.env.CARDS_DATA;
+  if (value) return { raw: value, source: "env" };
 
   if (process.env.VERCEL_ENV === "production") {
     throw new Error(
-      "[cards] production 환경인데 CARDS_DATA 환경변수가 없습니다. `pnpm cards:push` 로 업로드하세요.",
+      "[cards] production 환경인데 CARDS_DATA 환경변수가 없습니다. Vercel 환경변수에 카드 JSON 을 붙여넣으세요.",
     );
   }
 
@@ -54,36 +48,42 @@ function load(): { cards: Card[]; source: Source } {
   if (cache) return cache;
 
   const { raw, source } = readRaw();
-  let json: unknown;
+  let data: unknown;
   try {
-    json = JSON.parse(raw);
+    data = parseCardsText(raw);
   } catch (e) {
-    throw new Error(`[cards] ${source} JSON 파싱 실패: ${(e as Error).message}`);
-  }
-
-  const parsed = cardsSchema.safeParse(json);
-  if (!parsed.success) {
     throw new Error(
-      `[cards] ${source} 스키마 검증 실패:\n${parsed.error.issues
-        .map((i) => `  - [${i.path.join(".")}] ${i.message}`)
-        .join("\n")}`,
+      `[cards] ${source} 를 읽지 못했습니다 (JSON 문법 — 따옴표/쉼표/괄호를 확인하세요): ${(e as Error).message}`,
     );
   }
 
-  const userSlugs = new Set(parsed.data.map((c) => c.slug));
-  const cards = [
-    ...parsed.data,
-    ...DEMO_CARDS.filter((c) => !userSlugs.has(c.slug)),
-  ];
+  let userCards: Card[];
+  try {
+    userCards = normalizeCards(data, {
+      secret: process.env.CARD_SLUG_SECRET,
+      defaultFrom: process.env.CARDS_FROM,
+    });
+  } catch (e) {
+    if (e instanceof CardsError) throw new Error(`[cards] ${source} ${e.message}`);
+    throw e;
+  }
+
+  const userSlugs = new Set(userCards.map((c) => c.slug));
+  const cards = [...userCards, ...DEMO_CARDS.filter((c) => !userSlugs.has(c.slug))];
 
   console.info(
     JSON.stringify({
       event: "cards.loaded",
       source,
-      count: parsed.data.length,
-      demoCount: cards.length - parsed.data.length,
+      count: userCards.length,
+      demoCount: cards.length - userCards.length,
     }),
   );
+  // 자동 생성된 주소를 확인할 수 있도록 빌드 로그에 링크 목록을 남긴다 (로그는 프로젝트 멤버만 열람)
+  if (source !== "example-file") {
+    const base = getSiteUrl().toString().replace(/\/$/, "");
+    console.info(`[cards] 보낼 링크\n${userCards.map((c) => `  ${c.to} → ${base}/c/${c.slug}`).join("\n")}`);
+  }
 
   cache = { cards, source };
   return cache;
