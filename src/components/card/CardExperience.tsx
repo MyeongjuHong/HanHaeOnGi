@@ -32,7 +32,7 @@ export function CardExperience({ card, template }: { card: Card; template: Templ
     );
   };
 
-  const replay = () => {
+  const closeEnvelope = () => {
     timers.current.forEach(clearTimeout);
     timers.current = [];
     window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
@@ -113,8 +113,8 @@ export function CardExperience({ card, template }: { card: Card; template: Templ
             >
               <ShareBar card={card} template={template} />
               <div className="mt-8 flex items-center justify-center gap-4 text-[13px]" style={{ color: inkMuted }}>
-                <button type="button" onClick={replay} className="cursor-pointer underline-offset-4 hover:underline">
-                  봉투 다시 열기
+                <button type="button" onClick={closeEnvelope} className="cursor-pointer underline-offset-4 hover:underline">
+                  봉투 닫기
                 </button>
                 <span aria-hidden>·</span>
                 <Link href="/" className="underline-offset-4 hover:underline">
