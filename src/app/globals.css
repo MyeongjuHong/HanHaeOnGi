@@ -1,0 +1,46 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: var(--font-gowun-batang), "Nanum Myeongjo", "AppleMyungjo", serif;
+  --font-sans: var(--font-gowun-dodum), "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --font-hand: var(--font-nanum-pen), "Gowun Batang", cursive;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  font-family: var(--font-sans);
+  background: #0e1733;
+  color: #f3ecdd;
+  -webkit-tap-highlight-color: transparent;
+  word-break: keep-all;
+}
+
+/* 종이 질감: 아주 옅은 노이즈 */
+.paper-grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.38 0 0 0 0 0.3 0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* 손편지 템플릿의 줄 노트 */
+.lined-paper {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent calc(2.25rem - 1px),
+    rgba(160, 97, 74, 0.18) calc(2.25rem - 1px),
+    rgba(160, 97, 74, 0.18) 2.25rem
+  );
+  background-position: 0 0.35rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
