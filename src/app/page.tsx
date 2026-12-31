@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Backdrop } from "@/components/effects/Backdrop";
 import { HeroEnvelope } from "@/components/landing/HeroEnvelope";
 import { Reveal } from "@/components/landing/Reveal";
+import { SiteLogo } from "@/components/SiteLogo";
 import { TemplateTile } from "@/components/TemplateTile";
 import { DEMO_CARDS } from "@/lib/cards/demo";
 import { isDbEnabled } from "@/lib/db";
@@ -82,9 +83,7 @@ export default function Home() {
       <div className="relative text-[#f3ecdd]">
         {/* 상단 바 */}
         <header className="mx-auto flex max-w-5xl items-center justify-between px-6 py-5">
-          <Link href="/" className="font-serif text-lg font-bold tracking-tight">
-            {SITE_NAME}
-          </Link>
+          <SiteLogo />
           <nav className="flex items-center gap-5 text-sm text-[#f3ecdd]/70">
             <a href="#templates" className="hover:text-[#f3ecdd]">템플릿</a>
             <a href="#faq" className="hover:text-[#f3ecdd]">자주 묻는 질문</a>

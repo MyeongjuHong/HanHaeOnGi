@@ -1,14 +1,13 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useRef, useState, useTransition, type FormEvent, type ReactNode } from "react";
 import { createCard } from "@/app/new/actions";
 import { CardPaper } from "@/components/card/CardPaper";
 import { ShareBar } from "@/components/card/ShareBar";
+import { SiteLogo } from "@/components/SiteLogo";
 import { Backdrop } from "@/components/effects/Backdrop";
 import { LIMITS, type ComposeField, type ComposeInput } from "@/lib/cards/compose";
 import { TEMPLATE_IDS } from "@/lib/cards/schema";
-import { SITE_NAME } from "@/lib/site";
 import { TEMPLATES, type Template } from "@/lib/templates";
 
 const EMPTY: ComposeInput = { template: TEMPLATE_IDS[0], to: "", from: "", title: "", message: "" };
@@ -73,9 +72,7 @@ export function Composer() {
       <Backdrop template={template} quiet />
       <div className="relative mx-auto max-w-5xl px-5 pb-20" style={{ color: template.page.ink }}>
         <header className="py-5">
-          <Link href="/" className="font-serif text-lg font-bold tracking-tight">
-            {SITE_NAME}
-          </Link>
+          <SiteLogo />
         </header>
 
         <main className="grid gap-12 pt-4 md:grid-cols-2 md:gap-14">
@@ -257,6 +254,9 @@ function Done({
         className="relative mx-auto flex min-h-dvh max-w-[420px] flex-col items-center justify-center px-5 py-16 text-center"
         style={{ color: template.page.ink }}
       >
+        <header className="absolute inset-x-0 top-0 flex justify-center pt-5">
+          <SiteLogo />
+        </header>
         <h1 className="font-serif text-2xl font-bold leading-snug wrap-anywhere">{to}에게 보낼 카드가 완성됐어요</h1>
         <p className="mt-4 text-sm leading-relaxed opacity-75">
           이 화면을 닫으면 링크를 다시 찾을 수 없어요.

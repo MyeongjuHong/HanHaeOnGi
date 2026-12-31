@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { Card } from "@/lib/cards/schema";
 import type { Template } from "@/lib/templates";
-import { SITE_NAME } from "@/lib/site";
+import { SiteLogo } from "../SiteLogo";
 import { CardPaper } from "./CardPaper";
 import { Envelope } from "./Envelope";
 import { ReportDialog } from "./ReportDialog";
@@ -44,6 +44,9 @@ export function CardExperience({ card, template, createEnabled }: { card: Card; 
 
   return (
     <main className="relative min-h-dvh">
+      <header className="absolute inset-x-0 top-0 z-10 flex justify-center pt-5" style={{ color: ink }}>
+        <SiteLogo />
+      </header>
       <AnimatePresence mode="wait">
         {step < 3 ? (
           <motion.section
@@ -91,7 +94,7 @@ export function CardExperience({ card, template, createEnabled }: { card: Card; 
         ) : (
           <motion.section
             key="card"
-            className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col items-center px-5 pb-16 pt-14 sm:pt-20"
+            className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col items-center px-5 pb-16 pt-24"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.3 }}
@@ -131,10 +134,6 @@ export function CardExperience({ card, template, createEnabled }: { card: Card; 
                 <button type="button" onClick={closeEnvelope} className="cursor-pointer underline-offset-4 hover:underline">
                   봉투 닫기
                 </button>
-                <span aria-hidden>·</span>
-                <Link href="/" className="underline-offset-4 hover:underline">
-                  {SITE_NAME}
-                </Link>
                 {createEnabled && (
                   <>
                     <span aria-hidden>·</span>
