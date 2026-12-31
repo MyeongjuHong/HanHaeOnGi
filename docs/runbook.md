@@ -20,6 +20,19 @@ Vercel → Settings → Environment Variables (Production)
 
 **닫기**: `DATABASE_URL` 을 지우고 Redeploy. 랜딩은 "준비 중"으로 돌아간다. **방문자가 만든 카드도 열리지 않게 되므로** 급할 때만 쓴다.
 
+## 구글·네이버 검색에 등록하기 (처음 한 번)
+
+검색에 나오는 페이지는 메인(`/`) 하나다. 카드 페이지(`/c/*`)는 noindex 로 막혀 있으니 제출하지 않는다.
+
+1. 소유 확인 값을 받는다. 둘 다 **HTML 태그** 방식을 고르고, 태그의 `content="..."` 안쪽 값만 복사한다
+   - [구글 서치 콘솔](https://search.google.com/search-console) → 속성 추가 → **URL 접두어** → 사이트 주소 → HTML 태그
+   - [네이버 서치어드바이저](https://searchadvisor.naver.com/) → 웹마스터 도구 → 사이트 주소 추가 → HTML 태그
+2. Vercel → Settings → Environment Variables (Production) 에 `GOOGLE_SITE_VERIFICATION`, `NAVER_SITE_VERIFICATION` 으로 등록 → **Redeploy**
+3. 두 사이트로 돌아가 **확인**을 누른다
+4. 두 사이트의 사이트맵 제출 메뉴에 `sitemap.xml` 을 제출하고, 구글은 URL 검사 → 색인 생성 요청, 네이버는 웹 페이지 수집에서 메인 주소를 요청한다
+
+확인이 끝난 뒤에도 환경변수를 지우지 않는다. 태그가 사라지면 소유 확인이 풀릴 수 있다.
+
 ## 신고·문의 확인하고 카드 지우기
 
 새 신고가 오면 디스코드로 알림이 온다. 알림에 적힌 명령을 Neon 콘솔 → SQL Editor 에 붙여넣어 확인하고 지운다.

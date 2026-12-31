@@ -7,18 +7,25 @@ import { SiteLogo } from "@/components/SiteLogo";
 import { TemplateTile } from "@/components/TemplateTile";
 import { DEMO_CARDS } from "@/lib/cards/demo";
 import { isDbEnabled } from "@/lib/db";
-import { REPO_URL, SITE_DESCRIPTION, SITE_NAME, getSiteUrl } from "@/lib/site";
+import { REPO_URL, SEARCH_DESCRIPTION, SITE_DESCRIPTION, SITE_NAME, getSiteUrl } from "@/lib/site";
 import { TEMPLATES } from "@/lib/templates";
 
 const TITLE = `${SITE_NAME} — 온라인 연말 카드·연하장 보내기`;
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
-  description: SITE_DESCRIPTION,
+  description: SEARCH_DESCRIPTION,
   keywords: ["연말 카드", "온라인 연하장", "크리스마스 카드", "새해 인사", "모바일 카드", "감사 카드", "카톡 카드"],
   alternates: { canonical: "/" },
   // 랜딩 페이지만 검색 노출을 허용한다 (카드 페이지는 noindex)
   robots: { index: true, follow: true },
+  // 구글·네이버에 사이트 주인임을 확인시키는 태그. 값이 없으면 태그가 나오지 않는다 (docs/runbook.md)
+  verification: {
+    google: process.env.GOOGLE_SITE_VERIFICATION || undefined,
+    other: process.env.NAVER_SITE_VERIFICATION
+      ? { "naver-site-verification": process.env.NAVER_SITE_VERIFICATION }
+      : undefined,
+  },
   openGraph: {
     type: "website",
     siteName: SITE_NAME,
