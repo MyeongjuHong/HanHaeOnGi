@@ -123,7 +123,7 @@ export function CardExperience({ card, template, createEnabled }: { card: Card; 
                     className="flex h-13 flex-[1_1_150px] items-center justify-center rounded-full border text-[15px] transition-transform active:scale-[0.98]"
                     style={{ color: ink, borderColor: ink, background: template.page.solid }}
                   >
-                    나도 카드 만들기
+                    새 카드 만들기
                   </Link>
                 )}
               </div>
