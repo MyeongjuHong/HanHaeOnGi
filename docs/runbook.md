@@ -22,7 +22,19 @@ Vercel → Settings → Environment Variables (Production)
 
 ## 신고·문의 확인하고 카드 지우기
 
-새 신고가 와도 알림은 오지 않는다. 가끔 Neon 콘솔 → SQL Editor 에서 확인한다.
+새 신고가 오면 디스코드로 알림이 온다. 알림에 적힌 명령을 Neon 콘솔 → SQL Editor 에 붙여넣어 확인하고 지운다.
+카드 링크는 편지를 푸는 열쇠라 알림에 넣지 않는다.
+
+**알림 켜기 (처음 한 번)**
+
+1. 디스코드에서 나만 있는 서버를 만든다 → 채널 설정 → 연동 → 웹후크 → 새 웹후크 → **웹후크 URL 복사**
+2. Vercel → Settings → Environment Variables → `REPORT_WEBHOOK_URL` 에 붙여넣기 (Production, Sensitive) → Redeploy
+3. 예시 카드에서 "문의"를 하나 보내 알림이 오는지 확인한다
+
+웹후크 URL 을 아는 사람은 누구나 그 채널에 글을 쓸 수 있다. 유출되면 디스코드에서 지우고 새로 만든다.
+알림이 안 오면 Vercel 로그에서 `report.notify_failed` 를 찾는다. 알림이 실패해도 신고는 저장되어 있다.
+
+전체 목록 보기:
 
 ```sql
 SELECT id, created_at, kind, message, 'https://사이트-주소/c/' || slug AS link
@@ -129,6 +141,7 @@ Vercel 대시보드 → Deployments → 정상이던 배포 → **Instant Rollba
 | `card.create_failed` | 저장 실패. 데이터베이스 상태(Neon 콘솔) 확인 |
 | `report.created` | 신고·문의가 들어옴 → 위 방법으로 확인 |
 | `report.failed` | 신고 저장 실패 |
+| `report.notify_failed` | 디스코드 알림 실패 (신고는 저장됨) → 웹후크 URL 확인 |
 | `db.cards_sealed` | 평문 카드를 암호화해 옮김 (v2.1 배포 후 한 번) |
 | `db.idle_error` | 쉬던 연결이 끊김. 가끔 나오는 것은 정상 |
 | `og.font_load_failed` | 썸네일 폰트 다운로드 실패 → 영문 대체 썸네일 사용 |

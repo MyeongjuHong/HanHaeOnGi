@@ -17,18 +17,19 @@ export const reportSchema = z.object({
     .pipe(z.string().min(1, "내용을 적어 주세요").max(REPORT_MAX, `${REPORT_MAX}자까지 쓸 수 있어요`)),
 });
 
-/** 횟수 제한에 걸리면 false */
-export async function insertReport(report: z.output<typeof reportSchema>, ip: string): Promise<boolean> {
+/** 저장하고 신고 번호를 돌려준다. 횟수 제한에 걸리면 null */
+export async function insertReport(report: z.output<typeof reportSchema>, ip: string): Promise<string | null> {
   const pool = await db();
-  const { rowCount } = await pool.query(
+  const { rows } = await pool.query(
     `INSERT INTO reports (kind, slug, message, ip_hash)
      SELECT $1::text, $2::text, $3::text, $4::text
      FROM (
        SELECT count(*) AS total, count(*) FILTER (WHERE ip_hash = $4::text) AS mine
        FROM reports WHERE created_at > now() - interval '1 day'
      ) recent
-     WHERE recent.total < ${TOTAL_PER_DAY} AND recent.mine < ${PER_DAY}`,
+     WHERE recent.total < ${TOTAL_PER_DAY} AND recent.mine < ${PER_DAY}
+     RETURNING id`,
     [report.kind, report.slug, report.message, hashIp(ip)],
   );
-  return rowCount === 1;
+  return rows[0]?.id ?? null; // bigint 는 문자열로 온다
 }
