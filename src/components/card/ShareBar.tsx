@@ -10,7 +10,16 @@ import type { Template } from "@/lib/templates";
  * - 모바일: OS 공유 시트(Web Share API). 카카오톡·인스타 DM·X 가 모두 이 안에 있다.
  * - 공유 시트가 없는 환경(대부분의 PC 브라우저): 링크 복사
  */
-export function ShareBar({ card, template }: { card: Card; template: Template }) {
+export function ShareBar({
+  card,
+  template,
+  path,
+}: {
+  card: Pick<Card, "to">;
+  template: Template;
+  /** 공유할 카드 경로. 없으면 지금 보고 있는 페이지 */
+  path?: string;
+}) {
   const [toast, setToast] = useState<string | null>(null);
   // 서버에서는 false, 브라우저에서는 Web Share API 지원 여부 (hydration 불일치 없이)
   const canShare = useSyncExternalStore(
@@ -25,7 +34,7 @@ export function ShareBar({ card, template }: { card: Card; template: Template })
     return () => clearTimeout(id);
   }, [toast]);
 
-  const url = () => window.location.href.split("#")[0];
+  const url = () => (path ? new URL(path, window.location.origin).toString() : window.location.href.split("#")[0]);
 
   const copy = async () => {
     try {

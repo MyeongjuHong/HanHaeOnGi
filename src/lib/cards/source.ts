@@ -1,10 +1,12 @@
 import "server-only";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
+import { cacheLife } from "next/cache";
 import { DEMO_CARDS } from "./demo";
 import { CardsError, normalizeCards, parseCardsText } from "./normalize";
 import type { Card } from "./schema";
 import { getSiteUrl } from "../site";
+import { findCard } from "./store";
 
 /**
  * 카드 데이터 소스 (docs/adr/0001-store-cards-in-env.md, 0003-hand-written-cards-json.md)
@@ -89,10 +91,18 @@ function load(): { cards: Card[]; source: Source } {
   return cache;
 }
 
+/** 빌드할 때 이미 아는 카드 (CARDS_DATA + 데모). 방문자가 만든 카드는 들어 있지 않다 */
 export function getAllCards(): Card[] {
   return load().cards;
 }
 
-export function getCard(slug: string): Card | undefined {
-  return load().cards.find((c) => c.slug === slug);
+export async function getCard(slug: string): Promise<Card | null> {
+  return load().cards.find((c) => c.slug === slug) ?? getStoredCard(slug);
+}
+
+/** 방문자가 만든 카드. 내용이 바뀌지 않으므로 캐시하되, 운영자가 지우면 하루 안에는 사라지게 한다 */
+async function getStoredCard(slug: string): Promise<Card | null> {
+  "use cache";
+  cacheLife({ stale: 300, revalidate: 3600, expire: 86400 });
+  return findCard(slug);
 }

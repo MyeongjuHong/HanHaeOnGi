@@ -14,14 +14,16 @@ export function generateStaticParams() {
 
 export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const card = getCard(slug);
+  const card = await getCard(slug);
   const template = getTemplate(card?.template ?? "snowy-night");
   const { background, ink, accent } = template.og;
   const env = template.envelope;
 
   const heading = card ? `To. ${card.to}` : "한해온기";
   const sub = card ? `${card.from}님이 보낸 카드가 도착했어요` : "연말 카드";
-  const brand = `${SITE_NAME} · 2026`;
+  const brand = SITE_NAME;
+  // 긴 이름도 봉투 안에 들어가게 (봉투 폭 540)
+  const headingSize = Math.min(46, Math.floor(490 / heading.length));
 
   const font = await loadSubsetFont("Gowun Batang", 700, heading + sub + brand);
   const fallback = !font; // 폰트를 못 받으면 한글이 깨지므로 영문 썸네일로 대체
@@ -135,7 +137,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
               color: env.ink,
             }}
           >
-            <div style={{ fontSize: 46, fontWeight: 700 }}>{fallback ? "A card for you" : heading}</div>
+            <div style={{ fontSize: fallback ? 46 : headingSize, fontWeight: 700 }}>{fallback ? "A card for you" : heading}</div>
           </div>
         </div>
 

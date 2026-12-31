@@ -32,7 +32,7 @@ export function CardPaper({
   template,
   revealed,
 }: {
-  card: Card;
+  card: Omit<Card, "slug">;
   template: Template;
   revealed: boolean;
 }) {
@@ -43,7 +43,7 @@ export function CardPaper({
 
   return (
     <article
-      className="paper-grain relative w-full overflow-hidden rounded-[6px] px-6 pb-9 pt-10 sm:px-10 sm:pb-11 sm:pt-12"
+      className="paper-grain relative w-full overflow-hidden wrap-anywhere rounded-[6px] px-6 pb-9 pt-10 sm:px-10 sm:pb-11 sm:pt-12"
       style={{
         backgroundColor: t.paper,
         color: t.ink,

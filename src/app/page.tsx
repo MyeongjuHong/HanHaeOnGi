@@ -5,6 +5,7 @@ import { HeroEnvelope } from "@/components/landing/HeroEnvelope";
 import { Reveal } from "@/components/landing/Reveal";
 import { TemplateTile } from "@/components/TemplateTile";
 import { DEMO_CARDS } from "@/lib/cards/demo";
+import { isCreateEnabled } from "@/lib/cards/store";
 import { REPO_URL, SITE_DESCRIPTION, SITE_NAME, getSiteUrl } from "@/lib/site";
 import { TEMPLATES } from "@/lib/templates";
 
@@ -28,6 +29,9 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title: TITLE, description: SITE_DESCRIPTION },
 };
 
+// 데이터베이스가 연결된 배포에서만 카드 만들기를 연다
+const CREATE_ENABLED = isCreateEnabled();
+
 const STEPS = [
   { title: "카드 고르기", body: "눈 내리는 밤, 크리스마스, 새해 연하장, 손편지. 분위기에 맞는 카드를 골라요." },
   { title: "마음 적기", body: "주고 싶은 사람에게 한 해 동안 고마웠던 순간을 적어요." },
@@ -43,9 +47,16 @@ const FEATURES = [
 
 const FAQ = [
   { q: "받는 사람도 가입해야 하나요?", a: "아니요. 링크만 누르면 바로 카드가 열려요." },
-  { q: "카드 내용은 누가 볼 수 있나요?", a: "카드 링크를 가진 사람만 볼 수 있어요." },
-  { q: "직접 카드를 만들 수 있나요?", a: "지금은 준비 중이에요. 그동안 예시 카드로 어떤 카드가 도착하는지 먼저 열어볼 수 있어요." },
-  { q: "비용이 드나요?", a: "카드를 받고 여는 데에는 비용이 들지 않아요." },
+  { q: "카드 내용은 누가 볼 수 있나요?", a: "카드 링크를 가진 사람만 열 수 있어요. 카드는 서버에 저장되니 비밀번호나 계좌번호 같은 정보는 적지 마세요." },
+  ...(CREATE_ENABLED
+    ? [
+        { q: "보낸 카드를 고치거나 지울 수 있나요?", a: "아직은 안 돼요. 보내기 전에 미리보기로 한 번 더 확인해 주세요. 카드는 1년 동안 열어볼 수 있어요." },
+        { q: "비용이 드나요?", a: "아니요. 카드를 만들고 보내고 여는 것 모두 무료예요." },
+      ]
+    : [
+        { q: "직접 카드를 만들 수 있나요?", a: "지금은 준비 중이에요. 그동안 예시 카드로 어떤 카드가 도착하는지 먼저 열어볼 수 있어요." },
+        { q: "비용이 드나요?", a: "카드를 받고 여는 데에는 비용이 들지 않아요." },
+      ]),
 ];
 
 export default function Home() {
@@ -94,15 +105,29 @@ export default function Home() {
               링크 하나로 열리는 연말 카드에 담아 보세요.
             </p>
             <div className="mt-9 flex flex-wrap items-center gap-3">
+              {CREATE_ENABLED && (
+                <Link
+                  href="/new"
+                  className="rounded-full bg-[#f3ecdd] px-7 py-3.5 text-[15px] text-[#141824] transition-transform active:scale-[0.98]"
+                >
+                  카드 만들기
+                </Link>
+              )}
               <a
                 href="#templates"
-                className="rounded-full bg-[#f3ecdd] px-7 py-3.5 text-[15px] text-[#141824] transition-transform active:scale-[0.98]"
+                className={
+                  CREATE_ENABLED
+                    ? "rounded-full border border-[#f3ecdd]/30 px-7 py-3.5 text-[15px] text-[#f3ecdd] transition-colors hover:bg-white/10"
+                    : "rounded-full bg-[#f3ecdd] px-7 py-3.5 text-[15px] text-[#141824] transition-transform active:scale-[0.98]"
+                }
               >
                 예시 카드 열어보기
               </a>
-              <span className="rounded-full border border-[#f3ecdd]/25 px-5 py-3.5 text-[14px] text-[#f3ecdd]/60">
-                카드 만들기는 준비 중이에요
-              </span>
+              {!CREATE_ENABLED && (
+                <span className="rounded-full border border-[#f3ecdd]/25 px-5 py-3.5 text-[14px] text-[#f3ecdd]/60">
+                  카드 만들기는 준비 중이에요
+                </span>
+              )}
             </div>
           </Reveal>
           <Reveal delay={0.15} className="flex justify-center">
@@ -179,12 +204,12 @@ export default function Home() {
           <Reveal>
             <p className="font-hand text-4xl text-[#d6ad62]">올해가 가기 전에,</p>
             <p className="mt-3 font-serif text-2xl font-bold">고마운 사람에게 카드 한 장</p>
-            <a
-              href="#templates"
+            <Link
+              href={CREATE_ENABLED ? "/new" : "/#templates"}
               className="mt-9 inline-block rounded-full bg-[#f3ecdd] px-7 py-3.5 text-[15px] text-[#141824]"
             >
-              예시 카드 열어보기
-            </a>
+              {CREATE_ENABLED ? "카드 만들기" : "예시 카드 열어보기"}
+            </Link>
           </Reveal>
         </section>
 

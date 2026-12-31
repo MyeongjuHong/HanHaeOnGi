@@ -80,7 +80,11 @@ export function Envelope({
           <path d="M0 200 L150 96 L300 200" fill="none" stroke="rgba(0,0,0,.07)" strokeWidth="1.2" />
         </svg>
         <div className="absolute inset-x-0 bottom-[8%] text-center">
-          <p className="font-hand text-[1.7rem] leading-none" style={{ color: e.ink }}>
+          {/* 긴 이름은 실링에 겹치거나 잘리지 않게 한 줄로 줄인다 */}
+          <p
+            className="whitespace-nowrap font-hand leading-none"
+            style={{ color: e.ink, fontSize: `${Math.min(1.7, 28 / (card.to.length + 4))}rem` }}
+          >
             To. {card.to}
           </p>
           <p className="mt-1.5 text-[11px] tracking-[0.2em] opacity-60" style={{ color: e.ink }}>
