@@ -2,6 +2,7 @@ import "server-only";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { cacheLife } from "next/cache";
+import { PHASE_PRODUCTION_BUILD } from "next/constants";
 import { DEMO_CARDS } from "./demo";
 import { CardsError, normalizeCards, parseCardsText } from "./normalize";
 import type { Card } from "./schema";
@@ -81,8 +82,9 @@ function load(): { cards: Card[]; source: Source } {
       demoCount: cards.length - userCards.length,
     }),
   );
-  // 자동 생성된 주소를 확인할 수 있도록 빌드 로그에 링크 목록을 남긴다 (로그는 프로젝트 멤버만 열람)
-  if (source !== "example-file") {
+  // 자동 생성된 주소를 확인할 수 있도록 **빌드 로그에만** 링크 목록을 남긴다 (로그는 프로젝트 멤버만 열람).
+  // 운영 중 로그에는 이름과 링크를 남기지 않는다
+  if (source !== "example-file" && process.env.NEXT_PHASE === PHASE_PRODUCTION_BUILD) {
     const base = getSiteUrl().toString().replace(/\/$/, "");
     console.info(`[cards] 보낼 링크\n${userCards.map((c) => `  ${c.to} → ${base}/c/${c.slug}`).join("\n")}`);
   }
