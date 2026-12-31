@@ -67,7 +67,7 @@ export function ShareBar({
         style={{ background: ink, color: invert(template) }}
       >
         <ShareIcon />
-        링크 공유하기
+        {canShare ? "친구에게 공유하기" : "링크 공유하기"}
       </button>
 
       <AnimatePresence>
