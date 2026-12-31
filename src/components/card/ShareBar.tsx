@@ -7,8 +7,8 @@ import type { Template } from "@/lib/templates";
 
 /**
  * 공유 버튼 (하나)
- * - 모바일: OS 공유 시트(Web Share API). 카카오톡·인스타 DM·X 가 모두 이 안에 있다.
- * - 공유 시트가 없는 환경(대부분의 PC 브라우저): 링크 복사
+ * - 휴대폰·태블릿: OS 공유 시트(Web Share API). 카카오톡·인스타 DM·X 가 모두 이 안에 있다.
+ * - PC: 링크 복사. PC 의 공유 창은 늦게 뜨고, 떠 있는 동안 페이지가 멈춘 것처럼 보일 수 있어 쓰지 않는다.
  */
 export function ShareBar({
   card,
@@ -21,10 +21,10 @@ export function ShareBar({
   path?: string;
 }) {
   const [toast, setToast] = useState<string | null>(null);
-  // 서버에서는 false, 브라우저에서는 Web Share API 지원 여부 (hydration 불일치 없이)
+  // 서버에서는 false, 브라우저에서는 터치 기기의 Web Share API 지원 여부 (hydration 불일치 없이)
   const canShare = useSyncExternalStore(
     noopSubscribe,
-    () => typeof navigator.share === "function",
+    () => typeof navigator.share === "function" && window.matchMedia("(pointer: coarse)").matches,
     () => false,
   );
 
@@ -67,7 +67,7 @@ export function ShareBar({
         style={{ background: ink, color: invert(template) }}
       >
         <ShareIcon />
-        친구에게 공유하기
+        {canShare ? "친구에게 공유하기" : "링크 복사하기"}
       </button>
 
       <AnimatePresence>
