@@ -81,7 +81,7 @@ export function Backdrop({ template, quiet = false }: { template: Template; quie
               <div className="absolute bottom-[11vh] right-[6%] -scale-x-100">
                 <Sheep width={74} {...WHITE_SHEEP} />
               </div>
-              <div className="absolute bottom-[3vh] left-[4%] sm:left-[14%]">
+              <div className="absolute bottom-[3vh] left-[1%] origin-bottom-left scale-75 sm:left-[14%] sm:scale-100">
                 <Sheep width={92} {...RED_SHEEP} />
               </div>
             </>

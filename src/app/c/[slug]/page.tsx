@@ -51,7 +51,7 @@ export default async function CardPage({ params }: Props) {
   return (
     <>
       <Backdrop template={template} />
-      <CardExperience card={card} template={template} canReport={isDbEnabled()} />
+      <CardExperience card={card} template={template} createEnabled={isDbEnabled()} />
     </>
   );
 }

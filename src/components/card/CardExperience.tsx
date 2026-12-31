@@ -13,7 +13,7 @@ import { ShareBar } from "./ShareBar";
 
 type Step = 0 | 1 | 2 | 3;
 
-export function CardExperience({ card, template, canReport }: { card: Card; template: Template; canReport: boolean }) {
+export function CardExperience({ card, template, createEnabled }: { card: Card; template: Template; createEnabled: boolean }) {
   const [step, setStep] = useState<Step>(0);
   const reduce = useReducedMotion();
   const timers = useRef<number[]>([]);
@@ -112,7 +112,21 @@ export function CardExperience({ card, template, canReport }: { card: Card; temp
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 1.6, duration: 0.6 }}
             >
-              <ShareBar card={card} template={template} />
+              {/* 좁은 화면에서는 두 줄로 */}
+              <div className="flex flex-wrap gap-2.5">
+                <div className="flex-[1_1_150px]">
+                  <ShareBar card={card} template={template} />
+                </div>
+                {createEnabled && (
+                  <Link
+                    href="/new"
+                    className="flex h-13 flex-[1_1_150px] items-center justify-center rounded-full border text-[15px] transition-transform active:scale-[0.98]"
+                    style={{ color: ink, borderColor: ink, background: template.page.solid }}
+                  >
+                    나도 카드 만들기
+                  </Link>
+                )}
+              </div>
               <div className="mt-8 flex items-center justify-center gap-4 text-[13px]" style={{ color: inkMuted }}>
                 <button type="button" onClick={closeEnvelope} className="cursor-pointer underline-offset-4 hover:underline">
                   봉투 닫기
@@ -121,7 +135,7 @@ export function CardExperience({ card, template, canReport }: { card: Card; temp
                 <Link href="/" className="underline-offset-4 hover:underline">
                   {SITE_NAME}
                 </Link>
-                {canReport && (
+                {createEnabled && (
                   <>
                     <span aria-hidden>·</span>
                     <ReportDialog slug={card.slug} />
