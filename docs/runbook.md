@@ -14,8 +14,9 @@ Vercel → Settings → Environment Variables (Production)
 
 ## 카드 만들기(/new) 열기와 닫기
 
-**열기**: Vercel → 프로젝트 → Storage → Create Database → **Neon** → Free 플랜 → 이 프로젝트에 연결(Production).
+**열기**: Vercel → 프로젝트 → Storage → Create Database → **Neon** → 지역 **Singapore** → Free 플랜 → 이 프로젝트에 연결(Production).
 `DATABASE_URL` 이 자동으로 등록된다. **Redeploy** 하면 랜딩에 "카드 만들기" 버튼이 나온다. 테이블은 첫 카드를 만들 때 생긴다.
+지역은 만든 뒤에 바꿀 수 없다. 함수 지역(`vercel.json` 의 `sin1`)과 다르면 느려지므로 항상 같은 곳으로 맞춘다.
 
 **닫기**: `DATABASE_URL` 을 지우고 Redeploy. 랜딩은 "준비 중"으로 돌아간다. **방문자가 만든 카드도 열리지 않게 되므로** 급할 때만 쓴다.
 
