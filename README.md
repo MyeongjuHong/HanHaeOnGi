@@ -22,7 +22,7 @@ Next.js 16 (App Router, Cache Components) · TypeScript · Tailwind CSS 4 · Fra
 
 ## 설계 결정
 
-방문자가 만든 카드는 **Postgres 테이블 하나**에 저장합니다. → [ADR 0004](docs/adr/0004-public-card-creation.md)
+방문자가 만든 카드는 **Postgres 테이블 하나**에 저장합니다. → [ADR 0004](docs/adr/0004-public-card-creation.md), 링크를 열쇠로 암호화합니다 → [ADR 0005](docs/adr/0005-encrypt-cards-with-link.md)
 
 운영자의 카드는 v1 방식 그대로입니다. 카드 본문은 사적인 메시지라 공개 저장소에 둘 수 없어 **환경변수**에 저장합니다.
 → [ADR 0001](docs/adr/0001-store-cards-in-env.md), 입력 형식과 주소 생성은 [ADR 0003](docs/adr/0003-hand-written-cards-json.md)

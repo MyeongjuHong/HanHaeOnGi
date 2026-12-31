@@ -20,20 +20,37 @@ Vercel → Settings → Environment Variables (Production)
 
 **닫기**: `DATABASE_URL` 을 지우고 Redeploy. 랜딩은 "준비 중"으로 돌아간다. **방문자가 만든 카드도 열리지 않게 되므로** 급할 때만 쓴다.
 
-## 방문자가 만든 카드 지우기 (삭제 요청, 부적절한 카드)
+## 신고·문의 확인하고 카드 지우기
 
-Neon 콘솔 → SQL Editor. `slug` 는 카드 주소 `/c/` 뒤의 16자.
+새 신고가 와도 알림은 오지 않는다. 가끔 Neon 콘솔 → SQL Editor 에서 확인한다.
 
 ```sql
-DELETE FROM cards WHERE slug = '여기에-slug';
+SELECT id, created_at, kind, message, 'https://사이트-주소/c/' || slug AS link
+FROM reports ORDER BY id DESC;
+```
+
+`link` 를 열어 확인하고, 지워야 하면 신고 번호로 지운다 (`3` 자리에 `id`):
+
+```sql
+DELETE FROM sealed_cards
+WHERE id = (SELECT encode(sha256(convert_to(slug, 'UTF8')), 'hex') FROM reports WHERE id = 3);
 ```
 
 캐시 때문에 최대 하루까지 보일 수 있다. 바로 없애야 하면 Redeploy 한다.
 
+처리한 신고에는 카드 링크가 들어 있으니 지운다:
+
+```sql
+DELETE FROM reports WHERE id = 3;
+```
+
+신고 없이 링크만 알 때는 `WHERE id = encode(sha256(convert_to('여기에-slug', 'UTF8')), 'hex')`.
+
+카드 내용은 암호화되어 있어 링크 없이는 찾거나 읽을 수 없다 ([ADR 0005](adr/0005-encrypt-cards-with-link.md)).
 하루에 만들어진 카드 수:
 
 ```sql
-SELECT created_at::date AS day, count(*) FROM cards GROUP BY 1 ORDER BY 1 DESC;
+SELECT created_at::date AS day, count(*) FROM sealed_cards GROUP BY 1 ORDER BY 1 DESC;
 ```
 
 ## 카드 보내기 (운영자, 환경변수 방식)
@@ -110,6 +127,9 @@ Vercel 대시보드 → Deployments → 정상이던 배포 → **Instant Rollba
 | `card.created` | 방문자가 카드를 만듦 (디자인만 기록, 내용과 주소는 남기지 않음) |
 | `card.rate_limited` | 생성 횟수 제한에 걸림. 갑자기 늘면 도배 의심 |
 | `card.create_failed` | 저장 실패. 데이터베이스 상태(Neon 콘솔) 확인 |
+| `report.created` | 신고·문의가 들어옴 → 위 방법으로 확인 |
+| `report.failed` | 신고 저장 실패 |
+| `db.cards_sealed` | 평문 카드를 암호화해 옮김 (v2.1 배포 후 한 번) |
 | `db.idle_error` | 쉬던 연결이 끊김. 가끔 나오는 것은 정상 |
 | `og.font_load_failed` | 썸네일 폰트 다운로드 실패 → 영문 대체 썸네일 사용 |
 
