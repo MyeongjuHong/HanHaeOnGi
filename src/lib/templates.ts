@@ -18,7 +18,7 @@ export type Template = {
     /** 페이지 위 글자색 (힌트, 버튼 등) */
     ink: string;
     inkMuted: string;
-    effect: "snow" | "sparkle" | "sun" | "petals";
+    effect: "snow" | "sparkle" | "sheep" | "petals";
   };
   envelope: {
     body: string;
@@ -107,36 +107,37 @@ export const TEMPLATES: Record<TemplateId, Template> = {
     },
     og: { background: "#12392b", ink: "#fbf3e4", accent: "#e0b04f" },
   },
+  // 정미년 = 붉은 양의 해. 청자색 들판과 양 떼, 색동. (흰 바탕에 붉은 원은 일장기처럼 보이므로 쓰지 않는다)
   "new-year": {
     id: "new-year",
     name: "정미년 연하장",
     defaultTitle: "새해 복 많이 받으세요",
-    tagline: "2027 정미년, 새해 인사를 전해요",
+    tagline: "2027 정미년 붉은 양의 해, 새해 인사를 전해요",
     page: {
-      solid: "#e6d6b6",
+      solid: "#b3cabd",
       background:
-        "radial-gradient(90% 70% at 50% 0%, #fbf4e6 0%, #f1e5cd 60%, #e6d6b6 100%)",
-      ink: "#3a2a1e",
-      inkMuted: "rgba(58,42,30,0.55)",
-      effect: "sun",
+        "radial-gradient(110% 80% at 50% 0%, #f0f5ec 0%, #d6e4d9 55%, #b3cabd 100%)",
+      ink: "#22382f",
+      inkMuted: "rgba(34,56,47,0.68)",
+      effect: "sheep",
     },
     envelope: {
-      body: "#fbf6ea",
-      flap: "#f2ead8",
-      inner: "#c23a2b",
-      seal: "#c23a2b",
-      sealInk: "#fff4e2",
+      body: "#8f2f47",
+      flap: "#7b263b",
+      inner: "#f3e6c8",
+      seal: "#d6a648",
+      sealInk: "#5a1626",
       sealMark: "福",
-      ink: "#3a2a1e",
+      ink: "#fbeed6",
     },
     card: {
-      paper: "#fdf9f0",
-      ink: "#2a211b",
-      inkMuted: "#8f7f6c",
-      accent: "#c23a2b",
+      paper: "#fcfaf2",
+      ink: "#26302b",
+      inkMuted: "#77857b",
+      accent: "#8f2f47",
       font: "serif",
     },
-    og: { background: "#f3e8d2", ink: "#2a211b", accent: "#c23a2b" },
+    og: { background: "#cfdfd4", ink: "#22382f", accent: "#8f2f47" },
   },
   letter: {
     id: "letter",

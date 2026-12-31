@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { RED_SHEEP, Sheep, WHITE_SHEEP } from "@/components/effects/Sheep";
 import { getAllCards, getCard } from "@/lib/cards/source";
 import { loadSubsetFont } from "@/lib/og-font";
 import { SITE_NAME } from "@/lib/site";
@@ -43,19 +44,18 @@ export default async function Image({ params }: { params: Promise<{ slug: string
         }}
       >
         {/* 장식: 템플릿 분위기 */}
-        {template.page.effect === "sun" && (
-          <div
-            style={{
-              position: "absolute",
-              right: 90,
-              top: 70,
-              width: 200,
-              height: 200,
-              borderRadius: 999,
-              background: accent,
-              opacity: 0.9,
-            }}
-          />
+        {template.page.effect === "sheep" && (
+          <div style={{ position: "absolute", left: 0, top: 0, width: 1200, height: 630, display: "flex" }}>
+            <svg width="1200" height="630" viewBox="0 0 1200 630" style={{ position: "absolute", left: 0, top: 0 }}>
+              <path d="M0 480 C 200 400 420 430 620 480 C 820 530 1020 430 1200 420 L1200 630 L0 630Z" fill="#a9c4b5" />
+            </svg>
+            <div style={{ position: "absolute", left: 110, top: 350, display: "flex" }}>
+              <Sheep width={150} {...RED_SHEEP} />
+            </div>
+            <div style={{ position: "absolute", left: 980, top: 360, display: "flex" }}>
+              <Sheep width={120} {...WHITE_SHEEP} />
+            </div>
+          </div>
         )}
         {(template.page.effect === "snow" || template.page.effect === "sparkle") &&
           Array.from({ length: 46 }).map((_, i) => {

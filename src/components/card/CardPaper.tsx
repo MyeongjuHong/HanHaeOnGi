@@ -3,6 +3,7 @@
 import { motion, type Variants } from "framer-motion";
 import type { Card } from "@/lib/cards/schema";
 import type { Template } from "@/lib/templates";
+import { SAEKDONG } from "../effects/Sheep";
 import { CardTopOrnament, Stamp } from "./Ornaments";
 
 const container: Variants = {
@@ -78,8 +79,10 @@ export function CardPaper({
       {template.id === "new-year" && (
         <div
           aria-hidden
-          className="absolute bottom-0 left-0 top-0 w-1.5"
-          style={{ background: t.accent }}
+          className="absolute bottom-0 left-0 top-0 w-2.5"
+          style={{
+            background: `repeating-linear-gradient(to bottom, ${SAEKDONG.map((c, i) => `${c} ${i * 14}px ${(i + 1) * 14}px`).join(", ")})`,
+          }}
         />
       )}
       {template.id === "letter" && (

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState, useTransition, type FormEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, useTransition, type FormEvent, type ReactNode } from "react";
 import { createCard } from "@/app/new/actions";
 import { CardPaper } from "@/components/card/CardPaper";
 import { ShareBar } from "@/components/card/ShareBar";
@@ -11,7 +11,7 @@ import { TEMPLATE_IDS } from "@/lib/cards/schema";
 import { SITE_NAME } from "@/lib/site";
 import { TEMPLATES, type Template } from "@/lib/templates";
 
-const EMPTY: ComposeInput = { template: "snowy-night", to: "", from: "", title: "", message: "" };
+const EMPTY: ComposeInput = { template: TEMPLATE_IDS[0], to: "", from: "", title: "", message: "" };
 
 const FIELD =
   "w-full rounded-xl border border-current/25 bg-white/10 px-4 py-3 text-base outline-none placeholder:text-current placeholder:opacity-45 focus:border-current/70 aria-invalid:border-current";
@@ -70,7 +70,7 @@ export function Composer() {
 
   return (
     <>
-      <Backdrop template={template} />
+      <Backdrop template={template} quiet />
       <div className="relative mx-auto max-w-5xl px-5 pb-20" style={{ color: template.page.ink }}>
         <header className="py-5">
           <Link href="/" className="font-serif text-lg font-bold tracking-tight">
@@ -244,6 +244,12 @@ function Done({
   onAgain: () => void;
 }) {
   const path = `/c/${slug}`;
+
+  // 카드 페이지와 썸네일은 첫 요청 때 만들어진다. 미리 한 번 불러 두면 바로 열리고 미리보기도 빨리 뜬다
+  useEffect(() => {
+    for (const url of [path, `${path}/opengraph-image`]) fetch(url).catch(() => {});
+  }, [path]);
+
   return (
     <>
       <Backdrop template={template} />

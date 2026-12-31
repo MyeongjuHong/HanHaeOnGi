@@ -1,4 +1,5 @@
 import type { Template } from "@/lib/templates";
+import { RED_SHEEP, Sheep } from "../effects/Sheep";
 
 function Snowflake({ color, size = 28 }: { color: string; size?: number }) {
   return (
@@ -67,11 +68,11 @@ export function CardTopOrnament({ template }: { template: Template }) {
       return <Holly />;
     case "new-year":
       return (
-        <span
-          className="font-serif text-[13px] tracking-[0.5em]"
-          style={{ color: template.card.accent }}
-        >
-          謹賀新年
+        <span className="flex flex-col items-center gap-3" aria-hidden>
+          <Sheep width={64} {...RED_SHEEP} />
+          <span className="pl-[0.5em] font-serif text-[13px] tracking-[0.5em]" style={{ color: template.card.accent }}>
+            謹賀新年
+          </span>
         </span>
       );
     case "letter":

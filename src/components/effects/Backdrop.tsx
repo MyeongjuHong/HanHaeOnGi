@@ -1,8 +1,9 @@
 import type { Template } from "@/lib/templates";
 import { ParticleField } from "./ParticleField";
+import { RED_SHEEP, Sheep, WHITE_SHEEP } from "./Sheep";
 
-/** 템플릿별 페이지 배경 + 효과 */
-export function Backdrop({ template }: { template: Template }) {
+/** 템플릿별 페이지 배경 + 효과. quiet: 글자와 겹치는 그림(양, 구름)을 뺀다 (작성 화면) */
+export function Backdrop({ template, quiet = false }: { template: Template; quiet?: boolean }) {
   const { effect } = template.page;
   return (
     <div aria-hidden className="pointer-events-none fixed inset-0 overflow-hidden">
@@ -56,27 +57,35 @@ export function Backdrop({ template }: { template: Template }) {
         </>
       )}
 
-      {effect === "sun" && (
+      {effect === "sheep" && (
         <>
-          <div
-            className="absolute right-[-6vmin] top-[-4vmin] h-[38vmin] w-[38vmin] rounded-full"
-            style={{
-              background: "radial-gradient(circle at 40% 35%, #e05a43, #c23a2b 60%, #a92e22)",
-              boxShadow: "0 0 120px 30px rgba(194,58,43,0.18)",
-              opacity: 0.85,
-            }}
-          />
-          {/* 산 능선 (수묵 느낌) */}
+          <div className="paper-grain absolute inset-0 opacity-60" />
+          {/* 들판 */}
           <svg
             className="absolute bottom-0 left-0 w-full"
-            viewBox="0 0 1440 300"
+            viewBox="0 0 1440 260"
             preserveAspectRatio="none"
-            style={{ height: "26vh" }}
+            style={{ height: "24vh" }}
           >
-            <path d="M0 210 L180 120 L320 190 L520 80 L700 200 L860 130 L1040 210 L1220 110 L1440 190 L1440 300 L0 300Z" fill="rgba(58,42,30,0.08)" />
-            <path d="M0 250 L220 180 L420 240 L640 170 L880 250 L1100 190 L1300 240 L1440 210 L1440 300 L0 300Z" fill="rgba(58,42,30,0.12)" />
+            <path d="M0 120 C 220 40 460 60 700 120 C 960 180 1200 70 1440 60 L1440 260 L0 260Z" fill="#9dbbab" />
+            <path d="M0 190 C 300 120 560 150 820 190 C 1080 225 1260 160 1440 150 L1440 260 L0 260Z" fill="#83a896" />
           </svg>
-          <div className="paper-grain absolute inset-0 opacity-70" />
+          {!quiet && (
+            <>
+              {/* 구름 (전통 구름무늬) */}
+              <Cloud className="absolute left-[4%] top-[9%] w-[min(34vw,230px)]" />
+              <Cloud className="absolute right-[3%] top-[20%] w-[min(28vw,190px)] -scale-x-100" />
+              <div className="absolute bottom-[15vh] left-[7%]">
+                <Sheep width={62} {...WHITE_SHEEP} />
+              </div>
+              <div className="absolute bottom-[11vh] right-[6%] -scale-x-100">
+                <Sheep width={74} {...WHITE_SHEEP} />
+              </div>
+              <div className="absolute bottom-[3vh] left-[4%] sm:left-[14%]">
+                <Sheep width={92} {...RED_SHEEP} />
+              </div>
+            </>
+          )}
         </>
       )}
 
@@ -87,5 +96,17 @@ export function Backdrop({ template }: { template: Template }) {
         </>
       )}
     </div>
+  );
+}
+
+function Cloud({ className }: { className: string }) {
+  return (
+    <svg className={className} viewBox="0 0 200 80" fill="none" stroke="#7fa592" strokeWidth="2.5" strokeLinecap="round" opacity="0.6">
+      <path d="M8 62 H150 C 176 62 176 30 152 32 C 150 8 112 4 106 28 C 92 12 66 22 72 42 C 58 32 40 42 46 56" />
+      <path d="M152 32 C 140 32 138 48 150 49 C 158 49 158 40 152 41" />
+      <path d="M106 28 C 98 40 112 50 119 42 C 123 36 116 31 112 36" />
+      <path d="M72 42 C 74 52 88 52 87 43 C 86 38 79 38 80 43" />
+      <path d="M40 73 H118" />
+    </svg>
   );
 }

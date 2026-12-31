@@ -6,10 +6,11 @@ import { z } from "zod";
  * 이 파일은 scripts/cards.ts 에서도 Node로 직접 import 하므로 경로 별칭(@/)을 쓰지 않는다.
  */
 
+/** 작성 화면의 디자인 순서이기도 하다 (첫 번째가 기본 선택) */
 export const TEMPLATE_IDS = [
+  "new-year",
   "snowy-night",
   "classic-xmas",
-  "new-year",
   "letter",
 ] as const;
 
