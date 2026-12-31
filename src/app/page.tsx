@@ -5,7 +5,7 @@ import { HeroEnvelope } from "@/components/landing/HeroEnvelope";
 import { Reveal } from "@/components/landing/Reveal";
 import { TemplateTile } from "@/components/TemplateTile";
 import { DEMO_CARDS } from "@/lib/cards/demo";
-import { isCreateEnabled } from "@/lib/cards/store";
+import { isDbEnabled } from "@/lib/db";
 import { REPO_URL, SITE_DESCRIPTION, SITE_NAME, getSiteUrl } from "@/lib/site";
 import { TEMPLATES } from "@/lib/templates";
 
@@ -30,7 +30,7 @@ export const metadata: Metadata = {
 };
 
 // 데이터베이스가 연결된 배포에서만 카드 만들기를 연다
-const CREATE_ENABLED = isCreateEnabled();
+const CREATE_ENABLED = isDbEnabled();
 
 const STEPS = [
   { title: "카드 고르기", body: "눈 내리는 밤, 크리스마스, 새해 연하장, 손편지. 분위기에 맞는 카드를 골라요." },
@@ -47,7 +47,7 @@ const FEATURES = [
 
 const FAQ = [
   { q: "받는 사람도 가입해야 하나요?", a: "아니요. 링크만 누르면 바로 카드가 열려요." },
-  { q: "카드 내용은 누가 볼 수 있나요?", a: "카드 링크를 가진 사람만 열 수 있어요. 카드는 서버에 저장되니 비밀번호나 계좌번호 같은 정보는 적지 마세요." },
+  { q: "카드 내용은 누가 볼 수 있나요?", a: "카드 링크를 가진 사람만 열 수 있고, 만든 카드의 이름과 편지는 암호화해서 저장해요. 신고나 문의가 들어온 카드는 운영자가 확인하려고 열어볼 수 있어요." },
   ...(CREATE_ENABLED
     ? [
         { q: "보낸 카드를 고치거나 지울 수 있나요?", a: "아직은 안 돼요. 보내기 전에 미리보기로 한 번 더 확인해 주세요. 카드는 1년 동안 열어볼 수 있어요." },

@@ -8,11 +8,12 @@ import type { Template } from "@/lib/templates";
 import { SITE_NAME } from "@/lib/site";
 import { CardPaper } from "./CardPaper";
 import { Envelope } from "./Envelope";
+import { ReportDialog } from "./ReportDialog";
 import { ShareBar } from "./ShareBar";
 
 type Step = 0 | 1 | 2 | 3;
 
-export function CardExperience({ card, template }: { card: Card; template: Template }) {
+export function CardExperience({ card, template, canReport }: { card: Card; template: Template; canReport: boolean }) {
   const [step, setStep] = useState<Step>(0);
   const reduce = useReducedMotion();
   const timers = useRef<number[]>([]);
@@ -120,6 +121,12 @@ export function CardExperience({ card, template }: { card: Card; template: Templ
                 <Link href="/" className="underline-offset-4 hover:underline">
                   {SITE_NAME}
                 </Link>
+                {canReport && (
+                  <>
+                    <span aria-hidden>·</span>
+                    <ReportDialog slug={card.slug} />
+                  </>
+                )}
               </div>
             </motion.div>
           </motion.section>

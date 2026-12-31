@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Composer } from "@/components/compose/Composer";
 import { Backdrop } from "@/components/effects/Backdrop";
-import { isCreateEnabled } from "@/lib/cards/store";
+import { isDbEnabled } from "@/lib/db";
 import { TEMPLATES } from "@/lib/templates";
 
 export const metadata: Metadata = {
@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 };
 
 export default function NewCardPage() {
-  if (isCreateEnabled()) return <Composer />;
+  if (isDbEnabled()) return <Composer />;
 
   return (
     <>

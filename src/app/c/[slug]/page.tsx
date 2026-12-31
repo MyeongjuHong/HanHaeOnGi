@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { CardExperience } from "@/components/card/CardExperience";
 import { Backdrop } from "@/components/effects/Backdrop";
 import { getAllCards, getCard } from "@/lib/cards/source";
+import { isDbEnabled } from "@/lib/db";
 import { SITE_NAME } from "@/lib/site";
 import { getTemplate } from "@/lib/templates";
 
@@ -50,7 +51,7 @@ export default async function CardPage({ params }: Props) {
   return (
     <>
       <Backdrop template={template} />
-      <CardExperience card={card} template={template} />
+      <CardExperience card={card} template={template} canReport={isDbEnabled()} />
     </>
   );
 }

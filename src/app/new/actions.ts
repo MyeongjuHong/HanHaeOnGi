@@ -1,8 +1,9 @@
 "use server";
 
-import { headers } from "next/headers";
 import { composeSchema, type ComposeField, type ComposeInput } from "@/lib/cards/compose";
-import { insertCard, isCreateEnabled } from "@/lib/cards/store";
+import { insertCard } from "@/lib/cards/store";
+import { getClientIp } from "@/lib/client-ip";
+import { isDbEnabled } from "@/lib/db";
 
 export type CreateResult =
   | { ok: true; slug: string; to: string }
@@ -14,14 +15,10 @@ export async function createCard(input: ComposeInput): Promise<CreateResult> {
     const issue = parsed.error.issues[0];
     return { ok: false, field: issue.path[0] as ComposeField | undefined, message: issue.message };
   }
-  if (!isCreateEnabled()) return { ok: false, message: "지금은 카드를 만들 수 없어요." };
-
-  const h = await headers();
-  // Vercel 이 덮어쓰는 헤더라 방문자가 속일 수 없다
-  const ip = h.get("x-real-ip") ?? h.get("x-forwarded-for")?.split(",")[0].trim() ?? "unknown";
+  if (!isDbEnabled()) return { ok: false, message: "지금은 카드를 만들 수 없어요." };
 
   try {
-    const slug = await insertCard(parsed.data, ip);
+    const slug = await insertCard(parsed.data, await getClientIp());
     if (!slug) {
       console.warn(JSON.stringify({ event: "card.rate_limited" }));
       return { ok: false, message: "짧은 시간에 카드가 너무 많이 만들어졌어요. 조금 뒤에 다시 시도해 주세요." };
