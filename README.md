@@ -9,6 +9,7 @@
 
 ## 기능
 
+- 누구나 카드 만들기(`/new`): 디자인 선택 + 받는 사람 · 보내는 사람 · 제목(선택) · 편지 → 링크 발급. 가입 없음
 - 봉투를 눌러 여는 카드 (실링 왁스 → 덮개 → 편지가 올라오는 연출)
 - 템플릿 4종: 눈 내리는 밤 · 크리스마스 클래식 · 정미년 연하장 · 손편지
 - 카드별 공유 썸네일 자동 생성 (카카오톡, X, 인스타 DM 미리보기)
@@ -17,11 +18,13 @@
 
 ## 기술 스택
 
-Next.js 16 (App Router, Cache Components) · TypeScript · Tailwind CSS 4 · Framer Motion · zod · Vercel
+Next.js 16 (App Router, Cache Components) · TypeScript · Tailwind CSS 4 · Framer Motion · zod · Postgres(Neon) · Vercel
 
 ## 설계 결정
 
-카드 본문은 사적인 메시지라 공개 저장소에 둘 수 없습니다. DB 없이 **환경변수**에 저장합니다.
+방문자가 만든 카드는 **Postgres 테이블 하나**에 저장합니다. → [ADR 0004](docs/adr/0004-public-card-creation.md)
+
+운영자의 카드는 v1 방식 그대로입니다. 카드 본문은 사적인 메시지라 공개 저장소에 둘 수 없어 **환경변수**에 저장합니다.
 → [ADR 0001](docs/adr/0001-store-cards-in-env.md), 입력 형식과 주소 생성은 [ADR 0003](docs/adr/0003-hand-written-cards-json.md)
 
 ```
@@ -34,6 +37,8 @@ Next.js 16 (App Router, Cache Components) · TypeScript · Tailwind CSS 4 · Fra
 pnpm install
 pnpm dev   # 데이터가 없으면 data/cards.example.json 사용
 ```
+
+카드 만들기까지 확인하려면 `.env.local` 에 Postgres 주소(`DATABASE_URL`)를 넣습니다. 테이블은 자동으로 만들어집니다.
 
 ## 운영
 

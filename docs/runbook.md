@@ -12,7 +12,30 @@ Vercel → Settings → Environment Variables (Production)
 
 비밀 키는 비밀번호 관리자 등에 따로 보관한다 (잃어버리면 같은 주소를 다시 만들 수 없다).
 
-## 카드 보내기
+## 카드 만들기(/new) 열기와 닫기
+
+**열기**: Vercel → 프로젝트 → Storage → Create Database → **Neon** → Free 플랜 → 이 프로젝트에 연결(Production).
+`DATABASE_URL` 이 자동으로 등록된다. **Redeploy** 하면 랜딩에 "카드 만들기" 버튼이 나온다. 테이블은 첫 카드를 만들 때 생긴다.
+
+**닫기**: `DATABASE_URL` 을 지우고 Redeploy. 랜딩은 "준비 중"으로 돌아간다. **방문자가 만든 카드도 열리지 않게 되므로** 급할 때만 쓴다.
+
+## 방문자가 만든 카드 지우기 (삭제 요청, 부적절한 카드)
+
+Neon 콘솔 → SQL Editor. `slug` 는 카드 주소 `/c/` 뒤의 16자.
+
+```sql
+DELETE FROM cards WHERE slug = '여기에-slug';
+```
+
+캐시 때문에 최대 하루까지 보일 수 있다. 바로 없애야 하면 Redeploy 한다.
+
+하루에 만들어진 카드 수:
+
+```sql
+SELECT created_at::date AS day, count(*) FROM cards GROUP BY 1 ORDER BY 1 DESC;
+```
+
+## 카드 보내기 (운영자, 환경변수 방식)
 
 1. 편집기(VS Code 등)에서 카드 JSON 을 쓴다. 문법이 틀리면 편집기가 빨간 줄로 알려 준다.
 
@@ -83,6 +106,10 @@ Vercel 대시보드 → Deployments → 정상이던 배포 → **Instant Rollba
 | event | 의미 |
 |---|---|
 | `cards.loaded` | 카드 데이터 로드 (source, count) |
+| `card.created` | 방문자가 카드를 만듦 (디자인만 기록, 내용과 주소는 남기지 않음) |
+| `card.rate_limited` | 생성 횟수 제한에 걸림. 갑자기 늘면 도배 의심 |
+| `card.create_failed` | 저장 실패. 데이터베이스 상태(Neon 콘솔) 확인 |
+| `db.idle_error` | 쉬던 연결이 끊김. 가끔 나오는 것은 정상 |
 | `og.font_load_failed` | 썸네일 폰트 다운로드 실패 → 영문 대체 썸네일 사용 |
 
 ## 카드 링크가 유출됐을 때
